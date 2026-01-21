@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guide de Prompting - Arbre Décisionnel</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0e17;
+            --bg-secondary: #121a2b;
+            --bg-card: #1a2438;
+            --bg-card-hover: #243352;
+            --accent-cyan: #00d4aa;
+            --accent-purple: #8b5cf6;
+            --accent-orange: #f59e0b;
+            --accent-pink: #ec4899;
+            --accent-blue: #3b82f6;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --border-color: #2d3a52;
+            --shadow-glow: 0 0 40px rgba(0, 212, 170, 0.15);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Background Pattern */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(ellipse at 20% 20%, rgba(139, 92, 246, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(0, 212, 170, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(59, 130, 246, 0.05) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Grid pattern overlay */
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(45, 58, 82, 0.3) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(45, 58, 82, 0.3) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.4;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding: 2rem 0;
+        }
+
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: var(--shadow-glow);
+        }
+
+        h1 {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent-cyan) 50%, var(--accent-purple) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.75rem;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            font-size: 1.125rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Breadcrumb Navigation */
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            padding: 1rem;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        .breadcrumb-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 0.375rem 0.75rem;
+            border-radius: 6px;
+            transition: var(--transition);
+        }
+
+        .breadcrumb-item:hover {
+            background: var(--bg-card);
+            color: var(--text-primary);
+        }
+
+        .breadcrumb-item.active {
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+            color: var(--bg-primary);
+            font-weight: 500;
+        }
+
+        .breadcrumb-separator {
+            color: var(--text-muted);
+            font-size: 0.75rem;
+        }
+
+        /* Main Decision Node */
+        .decision-node {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .decision-node::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple), var(--accent-pink));
+        }
+
+        .decision-node h2 {
+            font-size: 1.75rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .decision-node p {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        .node-icon {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 1rem;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            box-shadow: var(--shadow-glow);
+        }
+
+        /* Options Grid */
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .option-card {
+            background: var(--bg-card);
+            border: 2px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.75rem;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, transparent 50%, rgba(0, 212, 170, 0.05) 100%);
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .option-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent-cyan);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .option-card:hover::after {
+            opacity: 1;
+        }
+
+        .option-card.decision {
+            border-color: var(--accent-purple);
+        }
+
+        .option-card.decision:hover {
+            border-color: var(--accent-purple);
+            box-shadow: 0 0 40px rgba(139, 92, 246, 0.2);
+        }
+
+        .option-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .option-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .option-card:nth-child(1) .option-icon { background: linear-gradient(135deg, #10b981, #059669); }
+        .option-card:nth-child(2) .option-icon { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .option-card:nth-child(3) .option-icon { background: linear-gradient(135deg, #8b5cf6, #7c3aed); }
+        .option-card:nth-child(4) .option-icon { background: linear-gradient(135deg, #ec4899, #db2777); }
+        .option-card:nth-child(5) .option-icon { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+        .option-card:nth-child(6) .option-icon { background: linear-gradient(135deg, #06b6d4, #0891b2); }
+
+        .option-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .option-subtitle {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        .option-description {
+            color: var(--text-secondary);
+            font-size: 0.9375rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .option-arrow {
+            position: absolute;
+            bottom: 1rem;
+            right: 1rem;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--bg-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            transition: var(--transition);
+        }
+
+        .option-card:hover .option-arrow {
+            background: var(--accent-cyan);
+            color: var(--bg-primary);
+            transform: translateX(4px);
+        }
+
+        /* Techniques List */
+        .techniques-section {
+            margin-top: 2rem;
+        }
+
+        .techniques-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .techniques-header h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .techniques-badge {
+            background: var(--bg-secondary);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            color: var(--accent-cyan);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .techniques-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .technique-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.25rem;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .technique-card:hover {
+            background: var(--bg-card);
+            border-color: var(--accent-cyan);
+            transform: translateY(-2px);
+        }
+
+        .technique-name {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9375rem;
+            font-weight: 500;
+            color: var(--accent-cyan);
+            margin-bottom: 0.5rem;
+        }
+
+        .technique-desc {
+            font-size: 0.8125rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        /* Back Button */
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-secondary);
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.9375rem;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-bottom: 1.5rem;
+        }
+
+        .back-button:hover {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border-color: var(--accent-cyan);
+        }
+
+        /* Info Panel */
+        .info-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .info-panel h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--accent-cyan);
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .info-panel p {
+            color: var(--text-secondary);
+            font-size: 0.9375rem;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 2rem 0;
+            margin-top: 3rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        footer p {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .animate-in {
+            animation: fadeInUp 0.5s ease-out forwards;
+        }
+
+        .option-card:nth-child(1) { animation-delay: 0.1s; }
+        .option-card:nth-child(2) { animation-delay: 0.15s; }
+        .option-card:nth-child(3) { animation-delay: 0.2s; }
+        .option-card:nth-child(4) { animation-delay: 0.25s; }
+        .option-card:nth-child(5) { animation-delay: 0.3s; }
+        .option-card:nth-child(6) { animation-delay: 0.35s; }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            header {
+                margin-bottom: 2rem;
+                padding: 1rem 0;
+            }
+
+            .logo-icon {
+                width: 40px;
+                height: 40px;
+                font-size: 1.25rem;
+            }
+
+            h1 {
+                font-size: 1.75rem;
+            }
+
+            .subtitle {
+                font-size: 1rem;
+            }
+
+            .breadcrumb {
+                padding: 0.75rem;
+                gap: 0.25rem;
+            }
+
+            .breadcrumb-item {
+                font-size: 0.75rem;
+                padding: 0.25rem 0.5rem;
+            }
+
+            .decision-node {
+                padding: 1.5rem;
+            }
+
+            .decision-node h2 {
+                font-size: 1.375rem;
+            }
+
+            .node-icon {
+                width: 52px;
+                height: 52px;
+                font-size: 1.5rem;
+            }
+
+            .options-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .option-card {
+                padding: 1.25rem;
+            }
+
+            .option-title {
+                font-size: 1.125rem;
+            }
+
+            .techniques-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .technique-card {
+                padding: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 0.75rem;
+            }
+
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            .decision-node {
+                padding: 1.25rem;
+                border-radius: 16px;
+            }
+
+            .option-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.75rem;
+            }
+
+            .option-icon {
+                width: 40px;
+                height: 40px;
+                font-size: 1.25rem;
+            }
+        }
+
+        /* Hidden state for animations */
+        .hidden {
+            display: none !important;
+        }
+
+        /* Category badges */
+        .category-badge {
+            display: inline-block;
+            padding: 0.25rem 0.625rem;
+            border-radius: 6px;
+            font-size: 0.6875rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+
+        .badge-simple { background: rgba(16, 185, 129, 0.2); color: #10b981; }
+        .badge-complex { background: rgba(245, 158, 11, 0.2); color: #f59e0b; }
+        .badge-reasoning { background: rgba(139, 92, 246, 0.2); color: #8b5cf6; }
+        .badge-examples { background: rgba(59, 130, 246, 0.2); color: #3b82f6; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">🧠</div>
+            </div>
+            <h1>Guide de Prompting</h1>
+            <p class="subtitle">Arbre décisionnel interactif pour choisir la technique de prompting optimale selon votre tâche</p>
+        </header>
+
+        <nav class="breadcrumb" id="breadcrumb">
+            <span class="breadcrumb-item active" data-node="start">🏠 Début</span>
+        </nav>
+
+        <main id="main-content">
+            <!-- Content will be dynamically injected -->
+        </main>
+
+        <footer>
+            <p>Guide de techniques de prompting — Naviguez pour trouver l'approche idéale</p>
+        </footer>
+    </div>
+
+    <script>
+        // Data structure for the flowchart
+        const flowchartData = {
+            start: {
+                id: 'start',
+                title: 'Définir la tâche',
+                description: 'Commencez par analyser la nature de votre tâche pour choisir la meilleure stratégie de prompting.',
+                icon: '🎯',
+                type: 'decision',
+                question: 'Quelle est la nature de votre tâche?',
+                options: [
+                    {
+                        id: 'simple',
+                        title: 'Tâche simple',
+                        subtitle: 'Directe et claire',
+                        description: 'Une tâche qui peut être accomplie avec un prompt bien structuré, sans raisonnement complexe.',
+                        icon: '✨'
+                    },
+                    {
+                        id: 'complex',
+                        title: 'Tâche non triviale',
+                        subtitle: 'Nécessite plus de réflexion',
+                        description: 'Une tâche qui demande une approche plus sophistiquée ou un raisonnement structuré.',
+                        icon: '🔬'
+                    },
+                    {
+                        id: 'examples',
+                        title: 'Selon les exemples',
+                        subtitle: 'Disponibilité d\'exemples',
+                        description: 'Choisir la technique selon si vous avez des exemples de référence ou non.',
+                        icon: '📚'
+                    }
+                ]
+            },
+            simple: {
+                id: 'simple',
+                title: 'Tâche simple',
+                description: 'Pour les tâches directes, utilisez des techniques de cadrage pour structurer votre prompt efficacement.',
+                icon: '✨',
+                type: 'techniques',
+                category: 'Prompting de cadrage',
+                techniques: [
+                    {
+                        name: 'RTF / CRISPE',
+                        desc: 'Cadres structurés pour organiser le contexte, le rôle, les instructions et le format de sortie.'
+                    },
+                    {
+                        name: 'TAG / Délimiteurs',
+                        desc: 'Utilisation de balises et délimiteurs pour séparer clairement les sections du prompt.'
+                    },
+                    {
+                        name: 'Role / Style / Emotion Prompting',
+                        desc: 'Assigner un rôle, un style ou un ton émotionnel pour guider la réponse.'
+                    },
+                    {
+                        name: 'Zero-shot ou Few-shot',
+                        desc: 'Avec ou sans exemples selon la complexité de la tâche.'
+                    },
+                    {
+                        name: 'APE (Automatic Prompt Engineering)',
+                        desc: 'Optimisation automatique du prompt si besoin de peaufiner les résultats.'
+                    }
+                ]
+            },
+            complex: {
+                id: 'complex',
+                title: 'Tâche non triviale',
+                description: 'Les tâches complexes nécessitent une analyse plus approfondie.',
+                icon: '🔬',
+                type: 'decision',
+                question: 'Un raisonnement structuré est-il requis?',
+                options: [
+                    {
+                        id: 'no-reasoning',
+                        title: 'Non — Complexe mais direct',
+                        subtitle: 'Sans raisonnement explicite',
+                        description: 'La tâche est non triviale mais ne nécessite pas de décomposition logique.',
+                        icon: '🎨'
+                    },
+                    {
+                        id: 'reasoning',
+                        title: 'Oui — Raisonnement requis',
+                        subtitle: 'Décomposition nécessaire',
+                        description: 'La tâche nécessite une réflexion étape par étape ou une structure logique.',
+                        icon: '🧩'
+                    }
+                ]
+            },
+            'no-reasoning': {
+                id: 'no-reasoning',
+                title: 'Tâche non triviale sans raisonnement',
+                description: 'Pour les tâches complexes qui ne nécessitent pas de raisonnement explicite.',
+                icon: '🎨',
+                type: 'techniques',
+                category: 'Amélioration de prompt',
+                techniques: [
+                    {
+                        name: 'Prompt Paraphrasing',
+                        desc: 'Reformuler le prompt de différentes manières pour améliorer les résultats.'
+                    },
+                    {
+                        name: 'Prompt Mining',
+                        desc: 'Extraire et optimiser les patterns de prompts efficaces.'
+                    },
+                    {
+                        name: 'Style Prompting',
+                        desc: 'Ajuster le style et le ton pour correspondre au contexte de la tâche.'
+                    }
+                ]
+            },
+            reasoning: {
+                id: 'reasoning',
+                title: 'Raisonnement requis',
+                description: 'Choisissez le type de raisonnement qui correspond le mieux à votre tâche.',
+                icon: '🧩',
+                type: 'decision',
+                question: 'Quel type de raisonnement est nécessaire?',
+                options: [
+                    {
+                        id: 'planning',
+                        title: 'Planification',
+                        subtitle: 'Structure & organisation',
+                        description: 'La tâche nécessite une planification préalable et une structure organisée.',
+                        icon: '📋'
+                    },
+                    {
+                        id: 'sequential',
+                        title: 'Étapes claires',
+                        subtitle: 'Raisonnement séquentiel',
+                        description: 'La tâche peut être décomposée en étapes logiques successives.',
+                        icon: '📝'
+                    },
+                    {
+                        id: 'reliability',
+                        title: 'Fiabilité',
+                        subtitle: 'Vérification & robustesse',
+                        description: 'La précision et la vérification des résultats sont cruciales.',
+                        icon: '✅'
+                    },
+                    {
+                        id: 'interaction',
+                        title: 'Interaction continue',
+                        subtitle: 'Itération & mémoire',
+                        description: 'La tâche implique des échanges multiples ou nécessite une mémoire contextuelle.',
+                        icon: '🔄'
+                    }
+                ]
+            },
+            planning: {
+                id: 'planning',
+                title: 'Plan structuré',
+                description: 'Techniques pour les tâches nécessitant une planification et une organisation préalables.',
+                icon: '📋',
+                type: 'techniques',
+                category: 'Planification',
+                techniques: [
+                    {
+                        name: 'Plan-and-Solve',
+                        desc: 'Créer un plan détaillé avant de résoudre, puis exécuter étape par étape.'
+                    },
+                    {
+                        name: 'Tree of Thoughts',
+                        desc: 'Explorer plusieurs chemins de raisonnement en parallèle comme un arbre.'
+                    },
+                    {
+                        name: 'Skeleton-of-Thought',
+                        desc: 'Générer d\'abord une structure squelette puis remplir les détails.'
+                    },
+                    {
+                        name: 'Recursion of Thought',
+                        desc: 'Décomposer récursivement les problèmes en sous-problèmes plus simples.'
+                    }
+                ]
+            },
+            sequential: {
+                id: 'sequential',
+                title: 'Raisonnement séquentiel',
+                description: 'Techniques pour décomposer le raisonnement en étapes logiques successives.',
+                icon: '📝',
+                type: 'techniques-extended',
+                category: 'Raisonnement étape par étape',
+                mainTechniques: [
+                    {
+                        name: 'Chain-of-Thought (CoT)',
+                        desc: 'Demander au modèle de penser étape par étape avant de donner sa réponse.'
+                    },
+                    {
+                        name: 'Least-to-Most',
+                        desc: 'Décomposer en sous-problèmes du plus simple au plus complexe.'
+                    },
+                    {
+                        name: 'Step-Back',
+                        desc: 'Prendre du recul pour identifier les concepts généraux avant les détails.'
+                    },
+                    {
+                        name: 'Self-Ask',
+                        desc: 'Le modèle se pose des questions intermédiaires pour guider son raisonnement.'
+                    },
+                    {
+                        name: 'SimToM',
+                        desc: 'Simulation de la théorie de l\'esprit pour comprendre les perspectives.'
+                    }
+                ],
+                extensions: {
+                    title: 'Extensions Chain-of-Thought',
+                    techniques: [
+                        {
+                            name: 'Faithful CoT',
+                            desc: 'Assurer que le raisonnement reflète fidèlement le processus de décision.'
+                        },
+                        {
+                            name: 'Contrastive CoT',
+                            desc: 'Comparer des exemples corrects et incorrects pour améliorer le raisonnement.'
+                        },
+                        {
+                            name: 'Self-Refine',
+                            desc: 'Itérer sur les réponses pour les améliorer progressivement.'
+                        },
+                        {
+                            name: 'Self-Verification',
+                            desc: 'Vérifier automatiquement la cohérence du raisonnement.'
+                        }
+                    ]
+                }
+            },
+            reliability: {
+                id: 'reliability',
+                title: 'Vérification & robustesse',
+                description: 'Techniques pour assurer la fiabilité et la précision des résultats.',
+                icon: '✅',
+                type: 'techniques',
+                category: 'Fiabilité',
+                techniques: [
+                    {
+                        name: 'Self-Consistency',
+                        desc: 'Générer plusieurs réponses et sélectionner par consensus majoritaire.'
+                    },
+                    {
+                        name: 'Chain of Verification',
+                        desc: 'Vérifier systématiquement chaque étape du raisonnement.'
+                    },
+                    {
+                        name: 'Reversing CoT',
+                        desc: 'Vérifier en inversant le raisonnement pour valider les conclusions.'
+                    },
+                    {
+                        name: 'Cumulative Reasoning',
+                        desc: 'Accumuler les évidences progressivement pour renforcer les conclusions.'
+                    },
+                    {
+                        name: 'Prompt Paraphrasing',
+                        desc: 'Tester avec différentes formulations pour vérifier la robustesse.'
+                    },
+                    {
+                        name: 'MoRE / DiVeRSe',
+                        desc: 'Méthodes d\'ensemble pour combiner plusieurs approches de raisonnement.'
+                    }
+                ]
+            },
+            interaction: {
+                id: 'interaction',
+                title: 'Itération & mémoire',
+                description: 'Techniques pour les interactions continues et la gestion de la mémoire contextuelle.',
+                icon: '🔄',
+                type: 'techniques',
+                category: 'Interaction',
+                techniques: [
+                    {
+                        name: 'Conversational Prompting',
+                        desc: 'Structurer les échanges comme une conversation naturelle avec contexte.'
+                    },
+                    {
+                        name: 'Memory of Thought',
+                        desc: 'Maintenir et référencer explicitement les pensées précédentes.'
+                    },
+                    {
+                        name: 'Self-Refine',
+                        desc: 'Améliorer itérativement les réponses à travers plusieurs passes.'
+                    }
+                ]
+            },
+            examples: {
+                id: 'examples',
+                title: 'Disponibilité des exemples',
+                description: 'Choisissez selon que vous avez des exemples de référence ou non.',
+                icon: '📚',
+                type: 'decision',
+                question: 'Avez-vous des exemples de référence?',
+                options: [
+                    {
+                        id: 'with-examples',
+                        title: 'Oui — Exemples disponibles',
+                        subtitle: 'Few-shot & ICL',
+                        description: 'Vous avez des exemples que vous pouvez inclure dans le prompt.',
+                        icon: '✅'
+                    },
+                    {
+                        id: 'no-examples',
+                        title: 'Non — Sans exemples',
+                        subtitle: 'Zero-shot & auto-structuration',
+                        description: 'Vous devez travailler sans exemples de référence.',
+                        icon: '🆓'
+                    }
+                ]
+            },
+            'with-examples': {
+                id: 'with-examples',
+                title: 'Few-shot & In-Context Learning',
+                description: 'Techniques optimisées pour l\'utilisation d\'exemples dans vos prompts.',
+                icon: '✅',
+                type: 'techniques',
+                category: 'Avec exemples',
+                techniques: [
+                    {
+                        name: 'Vote-K',
+                        desc: 'Sélectionner les K meilleurs exemples par vote de pertinence.'
+                    },
+                    {
+                        name: 'DENSE',
+                        desc: 'Sélection dense d\'exemples diversifiés et représentatifs.'
+                    },
+                    {
+                        name: 'SG-ICL',
+                        desc: 'In-Context Learning guidé par similarité sémantique.'
+                    },
+                    {
+                        name: 'Prompt Mining',
+                        desc: 'Extraire les meilleurs patterns d\'exemples existants.'
+                    }
+                ]
+            },
+            'no-examples': {
+                id: 'no-examples',
+                title: 'Zero-shot & auto-structuration',
+                description: 'Techniques pour travailler efficacement sans exemples de référence.',
+                icon: '🆓',
+                type: 'techniques',
+                category: 'Sans exemples',
+                techniques: [
+                    {
+                        name: 'Zero-shot CoT',
+                        desc: 'Chain-of-Thought sans exemples: "Pensons étape par étape".'
+                    },
+                    {
+                        name: 'Auto-CoT',
+                        desc: 'Génération automatique de chaînes de pensée sans exemples manuels.'
+                    },
+                    {
+                        name: 'Self-Ask',
+                        desc: 'Le modèle génère ses propres questions intermédiaires.'
+                    },
+                    {
+                        name: 'Prompt Paraphrasing',
+                        desc: 'Reformuler le prompt pour maximiser l\'efficacité sans exemples.'
+                    },
+                    {
+                        name: 'Memory of Thought',
+                        desc: 'Construire le contexte progressivement à travers la conversation.'
+                    }
+                ]
+            }
+        };
+
+        // State management
+        let navigationHistory = ['start'];
+        
+        // Render functions
+        function renderBreadcrumb() {
+            const breadcrumb = document.getElementById('breadcrumb');
+            breadcrumb.innerHTML = navigationHistory.map((nodeId, index) => {
+                const node = flowchartData[nodeId];
+                const isLast = index === navigationHistory.length - 1;
+                return `
+                    ${index > 0 ? '<span class="breadcrumb-separator">→</span>' : ''}
+                    <span class="breadcrumb-item ${isLast ? 'active' : ''}" 
+                          data-node="${nodeId}" 
+                          onclick="navigateTo('${nodeId}')">
+                        ${node.icon} ${node.title}
+                    </span>
+                `;
+            }).join('');
+        }
+
+        function renderNode(nodeId) {
+            const node = flowchartData[nodeId];
+            const mainContent = document.getElementById('main-content');
+            
+            let html = '';
+            
+            // Back button
+            if (navigationHistory.length > 1) {
+                html += `
+                    <button class="back-button" onclick="goBack()">
+                        ← Retour
+                    </button>
+                `;
+            }
+
+            // Decision node header
+            html += `
+                <div class="decision-node animate-in">
+                    <div class="node-icon">${node.icon}</div>
+                    <h2>${node.title}</h2>
+                    <p>${node.description}</p>
+                </div>
+            `;
+
+            if (node.type === 'decision') {
+                // Decision options
+                html += `
+                    <div class="options-grid">
+                        ${node.options.map(option => `
+                            <div class="option-card decision animate-in" onclick="selectOption('${option.id}')">
+                                <div class="option-header">
+                                    <div class="option-icon">${option.icon}</div>
+                                    <div>
+                                        <div class="option-title">${option.title}</div>
+                                        <div class="option-subtitle">${option.subtitle}</div>
+                                    </div>
+                                </div>
+                                <p class="option-description">${option.description}</p>
+                                <div class="option-arrow">→</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            } else if (node.type === 'techniques') {
+                // Techniques list
+                html += `
+                    <div class="techniques-section">
+                        <div class="techniques-header">
+                            <h3>Techniques recommandées</h3>
+                            <span class="techniques-badge">${node.category}</span>
+                        </div>
+                        <div class="techniques-grid">
+                            ${node.techniques.map(tech => `
+                                <div class="technique-card">
+                                    <div class="technique-name">${tech.name}</div>
+                                    <div class="technique-desc">${tech.desc}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            } else if (node.type === 'techniques-extended') {
+                // Extended techniques with sub-sections
+                html += `
+                    <div class="techniques-section">
+                        <div class="techniques-header">
+                            <h3>Techniques principales</h3>
+                            <span class="techniques-badge">${node.category}</span>
+                        </div>
+                        <div class="techniques-grid">
+                            ${node.mainTechniques.map(tech => `
+                                <div class="technique-card">
+                                    <div class="technique-name">${tech.name}</div>
+                                    <div class="technique-desc">${tech.desc}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <div class="techniques-section" style="margin-top: 2rem;">
+                        <div class="techniques-header">
+                            <h3>${node.extensions.title}</h3>
+                            <span class="techniques-badge">Extensions</span>
+                        </div>
+                        <div class="techniques-grid">
+                            ${node.extensions.techniques.map(tech => `
+                                <div class="technique-card">
+                                    <div class="technique-name">${tech.name}</div>
+                                    <div class="technique-desc">${tech.desc}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Info panel
+            if (node.type === 'techniques' || node.type === 'techniques-extended') {
+                html += `
+                    <div class="info-panel">
+                        <h4>💡 Conseil</h4>
+                        <p>Ces techniques peuvent être combinées selon vos besoins. Commencez par la plus simple et ajoutez de la complexité si nécessaire. L'expérimentation est clé pour trouver l'approche optimale pour votre cas d'utilisation spécifique.</p>
+                    </div>
+                `;
+            }
+
+            mainContent.innerHTML = html;
+        }
+
+        function selectOption(optionId) {
+            navigationHistory.push(optionId);
+            renderBreadcrumb();
+            renderNode(optionId);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function navigateTo(nodeId) {
+            const index = navigationHistory.indexOf(nodeId);
+            if (index !== -1) {
+                navigationHistory = navigationHistory.slice(0, index + 1);
+                renderBreadcrumb();
+                renderNode(nodeId);
+            }
+        }
+
+        function goBack() {
+            if (navigationHistory.length > 1) {
+                navigationHistory.pop();
+                const currentNode = navigationHistory[navigationHistory.length - 1];
+                renderBreadcrumb();
+                renderNode(currentNode);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            renderBreadcrumb();
+            renderNode('start');
+        });
+    </script>
+</body>
+</html>
